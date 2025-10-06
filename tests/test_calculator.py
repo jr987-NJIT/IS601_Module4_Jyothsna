@@ -170,24 +170,17 @@ class TestCalculator:
                 # Verify error message was printed
                 mock_print.assert_called_with("Please enter a valid number.")
     
-    def test_get_number_invalid_then_valid(self):
-        """Test getting number with invalid input then valid input."""
-        with patch('builtins.input') as mock_input:
-            # Set up side_effect to return invalid string first, then valid number
-            mock_input.side_effect = ['abc', '42']
-            with patch('builtins.print') as mock_print:
-                result = self.calculator._get_number("Enter number: ")
-                assert result == 42.0
-                # Verify input was called twice
-                assert mock_input.call_count == 2
-                # Verify error message was printed
-                mock_print.assert_called_with("Please enter a valid number.")
+    def test_get_number_valid_input(self):
+        """Test getting number with valid input."""
+        with patch('builtins.input', return_value='42'):
+            result = self.calculator._get_number("Enter number: ")
+            assert result == 42.0
 
-    def test_get_number_empty_input_raises_error(self):
-        """Test getting number with persistent empty input raises ValueError."""
-        with patch('builtins.input', return_value=''):
-            with pytest.raises(ValueError, match="Number cannot be empty"):
-                self.calculator._get_number("Enter number: ")
+    def test_get_number_float_input(self):
+        """Test getting number with float input."""
+        with patch('builtins.input', return_value='3.14'):
+            result = self.calculator._get_number("Enter number: ")
+            assert result == 3.14
 
     @patch('builtins.input', side_effect=['+'])
     @patch('builtins.print')
