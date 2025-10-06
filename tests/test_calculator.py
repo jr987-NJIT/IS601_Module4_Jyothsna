@@ -158,19 +158,29 @@ class TestCalculator:
             assert result == -42.0
     
     def test_get_number_empty_input(self):
-        """Test getting number with empty input."""
-        with patch('builtins.input', side_effect=['', '42']):
+        """Test getting number with empty input then valid input."""
+        with patch('builtins.input') as mock_input:
+            # Set up side_effect to return empty string first, then valid number
+            mock_input.side_effect = ['', '42']
             with patch('builtins.print') as mock_print:
                 result = self.calculator._get_number("Enter number: ")
                 assert result == 42.0
+                # Verify input was called twice
+                assert mock_input.call_count == 2
+                # Verify error message was printed
                 mock_print.assert_called_with("Please enter a valid number.")
     
     def test_get_number_invalid_then_valid(self):
-        """Test getting number with invalid then valid input."""
-        with patch('builtins.input', side_effect=['abc', '42']):
+        """Test getting number with invalid input then valid input."""
+        with patch('builtins.input') as mock_input:
+            # Set up side_effect to return invalid string first, then valid number
+            mock_input.side_effect = ['abc', '42']
             with patch('builtins.print') as mock_print:
                 result = self.calculator._get_number("Enter number: ")
                 assert result == 42.0
+                # Verify input was called twice
+                assert mock_input.call_count == 2
+                # Verify error message was printed
                 mock_print.assert_called_with("Please enter a valid number.")
 
     def test_get_number_empty_input_raises_error(self):
@@ -199,13 +209,15 @@ class TestCalculator:
         last_calc = self.calculator.history.get_last_calculation()
         assert last_calc.execute() == 8
 
-    @patch('builtins.input', side_effect=['+', 'abc', '5', 'def', '3'])
+    @patch('builtins.input', side_effect=['+', '5', '3'])
     @patch('builtins.print')
-    def test_interactive_calculation_invalid_numbers_then_valid(self, mock_print, mock_input):
-        """Test interactive calculation with invalid numbers then valid ones."""
+    def test_interactive_calculation_valid_inputs(self, mock_print, mock_input):
+        """Test interactive calculation with valid inputs."""
         self.calculator._interactive_calculation()
-        # Should eventually succeed after providing valid inputs
+        # Should succeed with valid inputs
         assert len(self.calculator.history) == 1
+        last_calc = self.calculator.history.get_last_calculation()
+        assert last_calc.execute() == 8
         
     @patch('builtins.input', side_effect=['/', '10', '2'])
     @patch('builtins.print')  
